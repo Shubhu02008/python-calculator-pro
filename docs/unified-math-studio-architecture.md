@@ -78,13 +78,13 @@ The Studio graph supports pointer-drag panning, wheel/trackpad zoom, trace, and 
 - Free symbols in graph expressions are detected and surfaced as parameter sliders.
 - Studio CAS supports calculus, equation solving, simplify, factor, and expand operations; optional MathLive visual input supplements the plain-text field.
 - Symbolic and graph expression parsers enforce input-size and complexity bounds.
-- The spreadsheet has a limited formula language with cell references, ranges, and circular-reference detection.
+- The spreadsheet has a bounded formula language with cell references, ranges, circular-reference detection, expression/token/dependency/range limits, local autosave, and a one-way selected-column graph link. It is not yet a fully dependency-aware shared math document.
 - Geometry, browser-local 3D surface plotting, statistics, probability, CSV import/export, spreadsheet-to-graph linking, and local workspace autosave are included; the application is not yet a complete GeoGebra replacement.
 
-## Acceptance checks before merging
+## Verification status and remaining work
 
-- Static checks and existing Python tests pass.
-- Browser test covers graph render, pan, zoom, reset, and API failure state.
-- Verify no unbounded requests occur while dragging or zooming.
-- Check mobile viewport and pointer/touch behavior.
-- Deploy preview and inspect the actual rendered page before merging to `main`.
+- JavaScript syntax checks for the Studio and graph engine pass; the browser smoke-test file parses successfully.
+- The static site deployment for the latest frontend commit is live.
+- The Python test suite and Playwright browser suite have not been executed in this session because the available runtime cannot reach GitHub to clone the repository.
+- The Render API service is currently suspended by its account owner. Backend-dependent calculators and the new API protections cannot be exercised until that service is resumed.
+- Full visual inspection on a real browser/device, performance profiling on mobile, and API end-to-end tests remain outstanding.
