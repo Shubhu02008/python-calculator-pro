@@ -32,6 +32,12 @@ try {
     ] }) });
   });
 
+  await page.route("**/api/v1/algebra", async route => {
+    const body = route.request().postDataJSON();
+    const values = { simplify: "4*x", factor: "(x - 3)*(x - 2)", expand: "x**2 - x - 6" };
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ operation: body.operation, expression: body.expression, result: values[body.operation] }) });
+  });
+
   await page.route("**/api/v1/calculus", async route => {
     const body = route.request().postDataJSON();
     const results = { derivative: "2*x", integral: "x^3/3", definite_integral: "1/3", limit: "1" };
@@ -97,6 +103,15 @@ try {
   const updatedParameterizedPath = await page.locator("#graph path").first().getAttribute("d");
   assert.notEqual(updatedParameterizedPath, initialParameterizedPath, "changing a parameter slider should update the locally evaluated curve");
 
+  await page.locator("#graph-mode").selectOption("inequality");
+  await page.locator(".function-row").nth(1).locator(".remove").click();
+  await page.locator(".function-row").first().locator("input").fill("x^2+y^2<=9");
+  await page.locator("#plot").click();
+  await page.locator("#graph-status").getByText(/Plotted 1 inequality region/).waitFor({ timeout: 5000 });
+  assert.equal(await page.locator("#graph path[fill-opacity]").count(), 1, "inequality plots should render a shaded region");
+  await page.locator("#graph-mode").selectOption("cartesian");
+  await page.locator(".function-row").first().locator("input").fill("x^2");
+  await page.locator("#plot").click();
   await page.getByRole("button", { name: "+ Add function" }).click();
   await page.locator(".function-row").nth(2).locator("input").fill("cos(x)");
   await page.locator("#plot").click();
@@ -177,6 +192,10 @@ try {
   await page.locator("#cas-run").click();
   await page.locator("#cas-result-value").waitFor({ timeout: 2000 });
   assert.equal(await page.locator("#cas-result-value").innerText(), "2*x", "CAS derivative result should render in the result field");
+  await page.locator("#cas-operation").selectOption("factor");
+  await page.locator("#cas-expression").fill("x^2-5*x+6");
+  await page.locator("#cas-run").click();
+  await page.locator("#cas-result-value").getByText(/\(x - 3\)\*\(x - 2\)/).waitFor({ timeout: 2000 });
   await page.locator("#cas-operation").selectOption("solve_equation");
   await page.locator("#cas-expression").fill("x^2=4");
   await page.locator("#cas-run").click();
