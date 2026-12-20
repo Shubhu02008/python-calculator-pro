@@ -17,9 +17,9 @@ Evolve Ganak Calculator into an original, connected mathematics workspace inspir
 
 ### Phase 1 — Reliable 2D graphing
 - Verify API errors, loading states, undefined/discontinuous regions, range validation, and mobile layout.
-- Add pan/zoom, fit-to-view, coordinate inspection, trace, and per-function visibility.
+- Add pan/zoom, fit-to-view, coordinate inspection, trace, per-function visibility, and inequality-region shading.
 - Add table-of-values controls and more robust handling for steep functions and asymptotes.
-- Test with polynomials, trigonometric functions, exponentials, logarithms, reciprocal functions, and implicit relations.
+- Test with polynomials, trigonometric functions, exponentials, logarithms, reciprocal functions, implicit relations, and shaded inequalities.
 
 ### Phase 2 — Spreadsheet and data analysis
 - Improve cell navigation, ranges, formulas, fill/copy, and undo.
@@ -30,7 +30,7 @@ Evolve Ganak Calculator into an original, connected mathematics workspace inspir
 ### Phase 3 — Math engine integration
 - Link algebraic expressions and graph objects.
 - Add numeric roots, intersections, local extrema, and derivative-based analysis with transparent numerical limitations.
-- Expand exact arithmetic and symbolic calculus only where supported by tested backend operations.
+- Expand exact arithmetic and symbolic calculus only where supported by tested backend operations. Studio CAS now also exposes simplify, factor, and expand operations.
 
 ### Phase 4 — Geometry and 3D
 - Introduce a separate geometry canvas for points, lines, circles, transformations, and constraints.
@@ -56,4 +56,4 @@ Evolve Ganak Calculator into an original, connected mathematics workspace inspir
 - The graph analysis is based on sampled values, not exact symbolic results.
 - The initial plot is a static view; interactive pan/zoom and trace are follow-up work.
 - Spreadsheet data is not yet saved persistently.
-- This is a foundation, not a complete GeoGebra replacement.
+- The Studio now includes browser-local Cartesian, parametric, polar, implicit, and inequality graph sampling; parameter sliders; formula spreadsheet; symbolic calculus and algebra; geometry; 3D surfaces; statistics; and probability. It remains a growing workspace, not a complete GeoGebra replacement.
