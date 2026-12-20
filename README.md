@@ -19,7 +19,7 @@ A browser-based mathematics workspace backed by a Python calculation engine. Use
 - Linear, quadratic, and cubic equation solving in `x`
 - Binomial theorem expansion
 - Unit conversion for length, mass, volume, temperature, area, speed, time, pressure, energy, power, force, digital storage, frequency, electrical measurements, and cooking/US/Imperial volume units, and Indian land-area units
-- Interactive browser-side graphing in Advanced Maths Studio: multiple functions, pan/zoom, parametric and polar curves, implicit relations, shaded inequalities, and automatically detected live parameter controls. The Studio compiles expressions once and samples curves locally; the versioned Python graph endpoints remain available for API clients
+- Interactive browser-side graphing in Advanced Maths Studio: multiple functions, pan/zoom, parametric and polar curves, implicit relations, shaded inequalities, and automatically detected live parameter controls, and optional MathLive visual math input. The Studio compiles expressions once and samples curves locally; the versioned Python graph endpoints remain available for API clients
 - Symbolic calculus: first and higher derivatives, indefinite/definite integrals, and two-sided or one-sided limits
 - Descriptive statistics: mean, median, mode, range, minimum/maximum, sample/population variance and standard deviation, and quartiles
 - Probability and counting: simple, complement, conditional and union probabilities, permutations, combinations, and binomial probabilities
