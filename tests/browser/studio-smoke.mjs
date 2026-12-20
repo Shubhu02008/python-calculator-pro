@@ -72,6 +72,8 @@ try {
   try { await page.locator("#graph-status").getByText(/Plotted 2 function\(s\)/).waitFor({ timeout: 5000 }); } catch (error) { throw new Error(`Initial plot failed. Status: ${await page.locator("#graph-status").innerText()}; page errors: ${pageErrors.join(" | ")}; ${error.message}`); }
   assert.equal(graphRequests, 0, "function graph samples should be evaluated locally without API requests");
   assert.ok(await page.evaluate(() => Boolean(window.GanakGraphEngine)), "the browser graph engine should be available");
+  assert.deepEqual(await page.evaluate(() => window.GanakGraphEngine.detectParameters(["a*x^2 + sin(x)", "b*cos(x) + a", "pi + e + sqrt(4)"])), ["a", "b"], "free symbols should be detected while variables, constants, and function names are ignored");
+
   const localGraphChecks = await page.evaluate(() => {
     const samples = window.GanakGraphEngine.sampleFunction("sin(x)", 0, Math.PI, 3);
     const circle = window.GanakGraphEngine.sampleRelation("x^2+y^2=1", { xmin: -2, xmax: 2, ymin: -2, ymax: 2 }, 40);
