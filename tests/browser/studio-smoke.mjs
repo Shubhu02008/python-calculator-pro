@@ -86,12 +86,15 @@ try {
     const compatibleMath = window.GanakGraphEngine.sampleFunction("log(100)+ln(e)+radians(180)", 0, 1, 2)[0].y;
     let unsafeRejected = false;
     try { window.GanakGraphEngine.sampleFunction("x.constructor", -1, 1, 3); } catch { unsafeRejected = true; }
-    return { samples, circleSegments: circle.length, unsafeRejected, compatibleMath };
+    let oversizedRejected = false;
+    try { window.GanakGraphEngine.sampleFunction("x+".repeat(600)+"1", -1, 1, 3); } catch { oversizedRejected = true; }
+    return { samples, circleSegments: circle.length, unsafeRejected, oversizedRejected, compatibleMath };
   });
   assert.ok(Math.abs(localGraphChecks.samples[1].y - 1) < 1e-10, "browser sampling should calculate mathematical values correctly");
   assert.ok(localGraphChecks.circleSegments > 30, "browser contour sampling should plot an implicit circle");
   assert.ok(Math.abs(localGraphChecks.compatibleMath - (3 + Math.PI)) < 1e-10, "browser graphing should preserve base-10 log and degree/radian helper semantics");
   assert.equal(localGraphChecks.unsafeRejected, true, "the expression compiler should reject property access");
+  assert.equal(localGraphChecks.oversizedRejected, true, "the expression compiler should bound input length");
   const inequalityCheck = await page.evaluate(() => window.GanakGraphEngine.sampleInequality("x^2+y^2<=1", { xmin: -2, xmax: 2, ymin: -2, ymax: 2 }, 40));
   assert.ok(inequalityCheck.cells.length > 100 && inequalityCheck.boundary.length > 20, "inequality sampling should return a shaded region and its boundary");
 
