@@ -209,3 +209,9 @@ def test_integer_multiplication_is_bounded_before_large_result_allocation():
 
 def test_integer_multiplication_allows_results_within_digit_limit():
     assert evaluate("9^100 * 9^100") == 9**200
+
+
+def test_postfix_percent_semantics_are_explicit_and_stable():
+    assert evaluate("5%") == pytest.approx(0.05)
+    assert evaluate("5%3") == pytest.approx(0.15)
+    assert evaluate("50+10%") == pytest.approx(50.1)
