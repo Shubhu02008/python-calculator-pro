@@ -7,6 +7,22 @@ import re
 _MAX_EXPRESSION_LENGTH = 10_000
 _MAX_INTEGER_DIGITS = 1_000
 _MAX_EXACT_INTEGER_EXPONENT = 10_000
+_MAX_RESULT_INTEGER_DIGITS = 4_000
+
+
+def _multiply_checked(left, right):
+    """Multiply safely, bounding exact integer results before allocating them."""
+    if isinstance(left, int) and not isinstance(left, bool) and isinstance(right, int) and not isinstance(right, bool):
+        if left and right and abs(left) != 1 and abs(right) != 1:
+            # bit_length sums are a conservative upper bound on product size.
+            estimated_digits = math.ceil(
+                (abs(left).bit_length() + abs(right).bit_length()) * math.log10(2)
+            )
+            if estimated_digits > _MAX_RESULT_INTEGER_DIGITS:
+                raise ValueError(
+                    f"Exact integer result exceeds the {_MAX_RESULT_INTEGER_DIGITS}-digit limit."
+                )
+    return left * right
 
 _NUMBER = re.compile(r"(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?")
 _IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
@@ -192,7 +208,7 @@ def evaluate_tokens(tokens):
             position += 1
             right = parse_unary()
             if operator == "*":
-                value *= right
+                value = _multiply_checked(value, right)
             else:
                 if right == 0:
                     raise ValueError("Cannot divide by zero.")
