@@ -111,6 +111,24 @@ def solve_equation_system(equations):
     return {"status": "solved", "variables": variables, "solutions": solutions, "message": None}
 
 
+
+def calculate_algebra(operation, expression):
+    """Apply a safe symbolic algebra transformation to a bounded expression."""
+    if operation not in {"simplify", "factor", "expand"}:
+        raise ValueError("Unsupported symbolic algebra operation.")
+    expr = _parse_expression(expression)
+    try:
+        if operation == "simplify":
+            result = sp.simplify(expr)
+        elif operation == "factor":
+            result = sp.factor(expr)
+        else:
+            result = sp.expand(expr)
+    except (TypeError, ValueError, NotImplementedError, RecursionError) as exc:
+        raise ValueError("Could not complete this symbolic algebra operation.") from exc
+    return {"operation": operation, "expression": expression, "result": sp.sstr(result)}
+
+
 def calculate_calculus(operation, expression, *, variable="x", order=1, lower=None, upper=None, point="0", direction="both"):
     """Differentiate, integrate, compute a definite integral, or evaluate a limit."""
     if variable not in _SYMBOLS or variable in {"pi", "e"}:
