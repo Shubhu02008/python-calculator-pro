@@ -1,0 +1,149 @@
+/* Browser-side graph sampling for Advanced Maths Studio.
+ * Expressions are parsed once and compiled once; no graph samples are sent to the API.
+ */
+(() => {
+  "use strict";
+  const math = window.math;
+  if (!math || typeof math.parse !== "function") {
+    window.GanakGraphEngine = {
+      sampleFunction() { throw new Error("The local graphing library did not load. Refresh the page and try again."); },
+      sampleRelation() { throw new Error("The local graphing library did not load. Refresh the page and try again."); }
+    };
+    return;
+  }
+
+  const FUNCTIONS = new Set([
+    "abs", "acos", "acosh", "asin", "asinh", "atan", "atanh", "atan2",
+    "ceil", "cos", "cosh", "cot", "csc", "exp", "floor", "log", "log10",
+    "log2", "max", "min", "mod", "pow", "round", "sec", "sign", "sin",
+    "sinh", "sqrt", "tan", "tanh"
+  ]);
+  const CONSTANTS = new Set(["pi", "e", "tau", "phi"]);
+  const ALLOWED_NODE_TYPES = [
+    "isOperatorNode", "isFunctionNode", "isConstantNode",
+    "isSymbolNode", "isParenthesisNode"
+  ];
+
+  function compileSafe(expression, variables) {
+    if (typeof expression !== "string" || !expression.trim()) {
+      throw new Error("Enter a mathematical expression.");
+    }
+    let tree;
+    try {
+      tree = math.parse(expression.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-"));
+    } catch (error) {
+      throw new Error(error.message || "Invalid mathematical expression.");
+    }
+    tree.traverse((node) => {
+      if (node.isAssignmentNode || node.isFunctionAssignmentNode ||
+          node.isAccessorNode || node.isIndexNode || node.isArrayNode ||
+          node.isObjectNode || node.isBlockNode || node.isRangeNode ||
+          node.isConditionalNode || node.isRelationalNode) {
+        throw new Error("This graph accepts mathematical expressions only; assignments and property access are not supported.");
+      }
+      if (node.isSymbolNode) {
+        const name = node.name.toLowerCase();
+        if (!variables.has(name) && !FUNCTIONS.has(name) && !CONSTANTS.has(name)) {
+          throw new Error('Unknown symbol "' + node.name + '". Use x, y, t, θ, constants, or supported parameters.');
+        }
+      }
+      if (node.isFunctionNode &&
+          (!node.fn || !node.fn.isSymbolNode || !FUNCTIONS.has(node.fn.name.toLowerCase()))) {
+        throw new Error("This function is not supported by the graphing engine.");
+      }
+      if (!ALLOWED_NODE_TYPES.some((type) => node[type])) {
+        throw new Error("This expression contains an unsupported mathematical operation.");
+      }
+    });
+    return tree.compile();
+  }
+
+  function finiteValue(compiled, scope) {
+    try {
+      const value = compiled.evaluate(scope);
+      const number = typeof value === "number" ? value : Number(value);
+      return Number.isFinite(number) ? number : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function sampleFunction(expression, xMin, xMax, points = 801) {
+    if (!Number.isFinite(xMin) || !Number.isFinite(xMax) || xMin >= xMax) {
+      throw new Error("The graph's minimum must be smaller than its maximum.");
+    }
+    if (!Number.isInteger(points) || points < 2 || points > 2000) {
+      throw new Error("Choose between 2 and 2,000 graph samples.");
+    }
+    const compiled = compileSafe(expression, new Set(["x"]));
+    const samples = [];
+    const scope = Object.create(null);
+    for (let index = 0; index < points; index += 1) {
+      const x = xMin + (xMax - xMin) * index / (points - 1);
+      scope.x = x;
+      samples.push({ x, y: finiteValue(compiled, scope) });
+    }
+    return samples;
+  }
+
+  function sampleRelation(relation, view, gridSize = 100) {
+    if (!Number.isInteger(gridSize) || gridSize < 20 || gridSize > 150) {
+      throw new Error("Choose a contour grid between 20 and 150.");
+    }
+    const normalized = String(relation)
+      .replace(/²/g, "^2").replace(/³/g, "^3")
+      .replace(/[−–]/g, "-").replace(/[×·]/g, "*").replace(/÷/g, "/");
+    const parts = normalized.split("=");
+    if (parts.length > 2 || !parts[0].trim() || (parts.length === 2 && !parts[1].trim())) {
+      throw new Error("Enter one implicit equation, such as x^2 + y^2 = 9.");
+    }
+    const expression = parts.length === 2
+      ? "(" + parts[0] + ")-(" + parts[1] + ")"
+      : parts[0];
+    const compiled = compileSafe(expression, new Set(["x", "y"]));
+    const count = gridSize + 1;
+    const xs = Array.from({ length: count }, (_, i) => view.xmin + (view.xmax - view.xmin) * i / gridSize);
+    const ys = Array.from({ length: count }, (_, i) => view.ymin + (view.ymax - view.ymin) * i / gridSize);
+    const scope = Object.create(null);
+    const values = Array.from({ length: count }, (_, j) =>
+      Array.from({ length: count }, (_, i) => {
+        scope.x = xs[i]; scope.y = ys[j];
+        return finiteValue(compiled, scope);
+      })
+    );
+    const segments = [];
+    const interpolate = (a, b, va, vb) => {
+      const denominator = va - vb;
+      const t = Math.abs(denominator) < 1e-15 ? 0.5 : Math.max(0, Math.min(1, va / denominator));
+      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+    };
+    for (let j = 0; j < gridSize; j += 1) {
+      for (let i = 0; i < gridSize; i += 1) {
+        const corners = [
+          { x: xs[i], y: ys[j], v: values[j][i] },
+          { x: xs[i + 1], y: ys[j], v: values[j][i + 1] },
+          { x: xs[i + 1], y: ys[j + 1], v: values[j + 1][i + 1] },
+          { x: xs[i], y: ys[j + 1], v: values[j + 1][i] }
+        ];
+        if (corners.some((point) => point.v === null)) continue;
+        const edges = [[0,1],[1,2],[2,3],[3,0]];
+        const crossings = [];
+        for (const [a, b] of edges) {
+          const first = corners[a], second = corners[b];
+          if ((first.v < 0 && second.v >= 0) || (first.v >= 0 && second.v < 0)) {
+            crossings.push(interpolate(first, second, first.v, second.v));
+          }
+        }
+        if (crossings.length === 2) {
+          segments.push({ x1: crossings[0].x, y1: crossings[0].y, x2: crossings[1].x, y2: crossings[1].y });
+        } else if (crossings.length === 4) {
+          segments.push({ x1: crossings[0].x, y1: crossings[0].y, x2: crossings[1].x, y2: crossings[1].y });
+          segments.push({ x1: crossings[2].x, y1: crossings[2].y, x2: crossings[3].x, y2: crossings[3].y });
+        }
+      }
+    }
+    return segments;
+  }
+
+  window.GanakGraphEngine = Object.freeze({ sampleFunction, sampleRelation });
+})();
