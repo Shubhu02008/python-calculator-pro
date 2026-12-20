@@ -5,10 +5,8 @@
   "use strict";
   const math = window.math;
   if (!math || typeof math.parse !== "function") {
-    window.GanakGraphEngine = {
-      sampleFunction() { throw new Error("The local graphing library did not load. Refresh the page and try again."); },
-      sampleRelation() { throw new Error("The local graphing library did not load. Refresh the page and try again."); }
-    };
+    const unavailable = () => { throw new Error("The local graphing library did not load. Refresh the page and try again."); };
+    window.GanakGraphEngine = { sampleFunction: unavailable, sampleRelation: unavailable, sampleInequality: unavailable, sampleSurface: unavailable, detectParameters: () => [] };
     return;
   }
 
@@ -216,5 +214,22 @@
     return { cells, boundary: sampleRelation(left + "=" + right, view, gridSize) };
   }
 
-  window.GanakGraphEngine = Object.freeze({ sampleFunction, sampleRelation, sampleInequality, detectParameters });
+
+  function sampleSurface(expression, bounds, gridSize = 35) {
+    if (!Number.isInteger(gridSize) || gridSize < 8 || gridSize > 60) throw new Error("Choose a 3D surface grid between 8 and 60.");
+    if (!bounds || ![bounds.xmin, bounds.xmax, bounds.ymin, bounds.ymax].every(Number.isFinite) || bounds.xmin >= bounds.xmax || bounds.ymin >= bounds.ymax) throw new Error("3D axis ranges must be finite and have increasing bounds.");
+    const compiled = compileSafe(expression, new Set(["x", "y"])), scope = createScope(), rows = [];
+    for (let row = 0; row <= gridSize; row += 1) {
+      const y = bounds.ymin + (bounds.ymax - bounds.ymin) * row / gridSize, points = [];
+      for (let column = 0; column <= gridSize; column += 1) {
+        const x = bounds.xmin + (bounds.xmax - bounds.xmin) * column / gridSize;
+        scope.x = x; scope.y = y;
+        points.push({ x, y, z: finiteValue(compiled, scope) });
+      }
+      rows.push(points);
+    }
+    return rows;
+  }
+
+  window.GanakGraphEngine = Object.freeze({ sampleFunction, sampleRelation, sampleInequality, sampleSurface, detectParameters });
 })();
