@@ -75,12 +75,14 @@ try {
   const localGraphChecks = await page.evaluate(() => {
     const samples = window.GanakGraphEngine.sampleFunction("sin(x)", 0, Math.PI, 3);
     const circle = window.GanakGraphEngine.sampleRelation("x^2+y^2=1", { xmin: -2, xmax: 2, ymin: -2, ymax: 2 }, 40);
+    const compatibleMath = window.GanakGraphEngine.sampleFunction("log(100)+ln(e)+radians(180)", 0, 1, 2)[0].y;
     let unsafeRejected = false;
     try { window.GanakGraphEngine.sampleFunction("x.constructor", -1, 1, 3); } catch { unsafeRejected = true; }
-    return { samples, circleSegments: circle.length, unsafeRejected };
+    return { samples, circleSegments: circle.length, unsafeRejected, compatibleMath };
   });
   assert.ok(Math.abs(localGraphChecks.samples[1].y - 1) < 1e-10, "browser sampling should calculate mathematical values correctly");
   assert.ok(localGraphChecks.circleSegments > 30, "browser contour sampling should plot an implicit circle");
+  assert.ok(Math.abs(localGraphChecks.compatibleMath - (3 + Math.PI)) < 1e-10, "browser graphing should preserve base-10 log and degree/radian helper semantics");
   assert.equal(localGraphChecks.unsafeRejected, true, "the expression compiler should reject property access");
 
   assert.equal(await page.locator("#graph path").count(), 2, "both default function curves should render");
