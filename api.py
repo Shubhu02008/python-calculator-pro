@@ -10,6 +10,8 @@ from requests and does not expose the implementation modules as file endpoints.
 
 import math
 import os
+import threading
+import time
 from decimal import Decimal, InvalidOperation
 from typing import Literal
 
@@ -492,6 +494,77 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+
+
+
+_rate_limit_lock = threading.Lock()
+_rate_limit_windows: dict[tuple[str, str], tuple[float, int]] = {}
+_RATE_WINDOW_SECONDS = 60.0
+_MAX_REQUEST_BODY_BYTES = 64 * 1024
+_EXPENSIVE_ROUTE_PREFIXES = (
+    "/api/v1/calculus",
+    "/api/v1/algebra",
+    "/api/v1/graph/surface",
+    "/api/v1/matrix",
+    "/api/v1/matrices",
+    "/api/v1/equations/solve",
+)
+
+
+@app.middleware("http")
+async def protect_api_requests(request: Request, call_next):
+    """Apply bounded request sizes and per-client rolling-window API limits."""
+    if request.method == "OPTIONS":
+        return await call_next(request)
+
+    content_length = request.headers.get("content-length")
+    if content_length:
+        try:
+            if int(content_length) > _MAX_REQUEST_BODY_BYTES:
+                return JSONResponse(
+                    status_code=413,
+                    content={"error": {"code": "request_too_large", "message": "Request body exceeds the 64 KB limit."}},
+                )
+        except ValueError:
+            return JSONResponse(
+                status_code=400,
+                content={"error": {"code": "invalid_content_length", "message": "Invalid Content-Length header."}},
+            )
+
+    client_key = request.client.host if request.client else "unknown"
+    now = time.monotonic()
+    expensive = request.url.path.startswith(_EXPENSIVE_ROUTE_PREFIXES)
+    limits = [("general", 120)]
+    if expensive:
+        limits.append(("expensive", 20))
+
+    retry_after = 0
+    with _rate_limit_lock:
+        for category, limit in limits:
+            key = (client_key, category)
+            started, count = _rate_limit_windows.get(key, (now, 0))
+            if now - started >= _RATE_WINDOW_SECONDS:
+                started, count = now, 0
+            if count >= limit:
+                retry_after = max(1, int(_RATE_WINDOW_SECONDS - (now - started)))
+                break
+            _rate_limit_windows[key] = (started, count + 1)
+
+        if len(_rate_limit_windows) > 5000:
+            expired = [
+                key for key, (started, _count) in _rate_limit_windows.items()
+                if now - started >= _RATE_WINDOW_SECONDS
+            ]
+            for key in expired:
+                _rate_limit_windows.pop(key, None)
+
+    if retry_after:
+        return JSONResponse(
+            status_code=429,
+            headers={"Retry-After": str(retry_after)},
+            content={"error": {"code": "rate_limit_exceeded", "message": "Too many requests. Please wait before trying again."}},
+        )
+    return await call_next(request)
 
 
 @app.exception_handler(CalculatorError)
