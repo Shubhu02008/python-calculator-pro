@@ -59,7 +59,7 @@ Advanced Math Studio is the foundation for replacing the current Graphing Calcul
 - Guard against cyclic references and excessive recalculation.
 
 ### M5 — Dynamic geometry
-- Points, lines, segments, circles, polygons, intersections, measurements, transformations.
+- Points, lines, segments, circles, polygons, live derived midpoints and line intersections, measurements, transformations.
 - Dependency-aware constructions and constraint handling.
 - Accessible selection and touch manipulation.
 
