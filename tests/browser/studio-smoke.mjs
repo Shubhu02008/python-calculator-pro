@@ -44,7 +44,9 @@ try {
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ operation: body.operation, expression: body.expression, result: results[body.operation] }) });
   });
 
+  let surfaceRequests = 0;
   await page.route("**/api/v1/graph/surface", async route => {
+    surfaceRequests += 1;
     const rows = Array.from({ length: 3 }, (_, j) => Array.from({ length: 3 }, (_, i) => ({ x: i - 1, y: j - 1, z: (i - 1) ** 2 + (j - 1) ** 2 })));
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ rows }) });
   });
@@ -95,6 +97,10 @@ try {
   assert.ok(Math.abs(localGraphChecks.compatibleMath - (3 + Math.PI)) < 1e-10, "browser graphing should preserve base-10 log and degree/radian helper semantics");
   assert.equal(localGraphChecks.unsafeRejected, true, "the expression compiler should reject property access");
   assert.equal(localGraphChecks.oversizedRejected, true, "the expression compiler should bound input length");
+  const surfaceCheck = await page.evaluate(() => window.GanakGraphEngine.sampleSurface("x^2+y^2", { xmin: -2, xmax: 2, ymin: -2, ymax: 2 }, 12));
+  assert.equal(surfaceCheck.length, 13, "surface sampling should return grid rows");
+  assert.equal(surfaceCheck[0].length, 13, "surface sampling should return grid columns");
+  assert.equal(surfaceCheck[6][6].z, 0, "surface sampling should evaluate the centre point");
   const inequalityCheck = await page.evaluate(() => window.GanakGraphEngine.sampleInequality("x^2+y^2<=1", { xmin: -2, xmax: 2, ymin: -2, ymax: 2 }, 40));
   assert.ok(inequalityCheck.cells.length > 100 && inequalityCheck.boundary.length > 20, "inequality sampling should return a shaded region and its boundary");
 
@@ -255,7 +261,8 @@ try {
   await page.getByText("Perpendicular line constructed.").waitFor({ timeout: 2000 });
   await page.locator(".tab[data-view='surface']").click();
   await page.locator("#surface-plot").click();
-  await page.getByText(/Rendered a 3 × 3 surface grid/).waitFor({ timeout: 2000 });
+  await page.getByText(/Rendered a 36 × 36 local surface grid. No API request was needed/).waitFor({ timeout: 3000 });
+  assert.equal(surfaceRequests, 0, "3D surface sampling should not call the backend API");
   assert.ok(await page.locator("#surface-canvas path").count() >= 3, "3D wireframe should render rows and columns");
   const originalSurfacePath = await page.locator("#surface-canvas path").first().getAttribute("d");
   await page.locator("#surface-yaw").evaluate(el => { el.value = "90"; el.dispatchEvent(new Event("input", { bubbles: true })); });
