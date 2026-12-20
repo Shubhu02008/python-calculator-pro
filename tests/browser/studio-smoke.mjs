@@ -86,6 +86,9 @@ try {
   assert.ok(localGraphChecks.circleSegments > 30, "browser contour sampling should plot an implicit circle");
   assert.ok(Math.abs(localGraphChecks.compatibleMath - (3 + Math.PI)) < 1e-10, "browser graphing should preserve base-10 log and degree/radian helper semantics");
   assert.equal(localGraphChecks.unsafeRejected, true, "the expression compiler should reject property access");
+  const inequalityCheck = await page.evaluate(() => window.GanakGraphEngine.sampleInequality("x^2+y^2<=1", { xmin: -2, xmax: 2, ymin: -2, ymax: 2 }, 40));
+  assert.ok(inequalityCheck.cells.length > 100 && inequalityCheck.boundary.length > 20, "inequality sampling should return a shaded region and its boundary");
+
 
   assert.equal(await page.locator("#graph path").count(), 2, "both default function curves should render");
   const initialParameterizedPath = await page.locator("#graph path").first().getAttribute("d");
