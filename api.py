@@ -23,7 +23,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, field
 
 from matrix_engine import calculate_matrix, interpret_matrix_instruction
 from matrix_learning import generate_matrix_practice, check_matrix_answer
-from advanced_math import explain_calculus
+from advanced_math import explain_calculus, calculate_algebra
 
 from engine import (
     CalculatorError,
@@ -323,6 +323,16 @@ class DateCalculationRequest(RequestModel):
 
 
 
+class AlgebraRequest(RequestModel):
+    operation: Literal["simplify", "factor", "expand"]
+    expression: str = Field(min_length=1, max_length=1000)
+
+    @field_validator("expression")
+    @classmethod
+    def expression_must_not_be_blank(cls, value):
+        return _nonblank_text(value, "Expression")
+
+
 class CalculusRequest(RequestModel):
     operation: Literal["derivative", "integral", "definite_integral", "limit"]
     expression: str = Field(min_length=1, max_length=1000)
@@ -574,6 +584,7 @@ def capabilities():
             "jee_matrix_practice",
             "matrix_instruction_interpreter",
             "symbolic_calculus",
+            "symbolic_algebra",
             "descriptive_statistics",
             "elementary_probability",
         ],
@@ -866,6 +877,15 @@ def date_calculate(request: DateCalculationRequest):
     return calculate_date(
         request.operation, request.date, days=request.days, other_date=request.other_date
     )
+
+
+@app.post("/api/v1/algebra")
+def algebra(request: AlgebraRequest):
+    """Simplify, factor, or expand a safe symbolic expression."""
+    try:
+        return calculate_algebra(request.operation, request.expression)
+    except ValueError as exc:
+        raise CalculatorError(str(exc)) from exc
 
 
 @app.post("/api/v1/calculus")
