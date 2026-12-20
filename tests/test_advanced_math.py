@@ -162,3 +162,10 @@ def test_symbolic_algebra_rejects_unknown_operations():
     from advanced_math import calculate_algebra
     with pytest.raises(ValueError, match="Unsupported"):
         calculate_algebra("solve", "x^2")
+
+
+def test_symbolic_parser_rejects_excessively_large_ast():
+    from advanced_math import calculate_algebra
+    expression = "+".join(["x"] * 160)
+    with pytest.raises(ValueError, match="too complex"):
+        calculate_algebra("simplify", expression)
