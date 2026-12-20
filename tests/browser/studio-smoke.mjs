@@ -279,10 +279,16 @@ try {
   await page.locator("#probability-result > .stat > strong").waitFor({ timeout: 2000 });
   assert.equal(await page.locator("#probability-result > .stat > strong").innerText(), "0.3333333333333333", "probability result should render in the primary result field");
 
+  await page.locator(".tab[data-view='calculator']").click();
+  await page.evaluate(() => localStorage.removeItem("ganak-math-studio-workspace-v1"));
   await page.locator("#studio-calc-expression").fill("sqrt(81)");
-  await page.waitForFunction(() => Boolean(localStorage.getItem("ganak-math-studio-workspace-v1")), null, { timeout: 3000 });
+  await page.waitForFunction(() => {
+    const saved = localStorage.getItem("ganak-math-studio-workspace-v1");
+    return saved && JSON.parse(saved).calculator.expression === "sqrt(81)";
+  }, null, { timeout: 4000 });
   const autosavedWorkspace = await page.evaluate(() => JSON.parse(localStorage.getItem("ganak-math-studio-workspace-v1")));
   assert.equal(autosavedWorkspace.calculator.expression, "sqrt(81)", "workspace edits should be saved locally without manual download");
+  await page.locator(".tab[data-view='graph']").click();
   await page.locator("#graph-mode").selectOption("inequality");
   await page.locator(".function-row").first().locator("input").fill("x^2+y^2<=9");
   await page.locator("#plot").click();
