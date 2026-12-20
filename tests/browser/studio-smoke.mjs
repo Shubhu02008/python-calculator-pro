@@ -127,6 +127,12 @@ try {
   await page.getByText(/minimum must be smaller/).waitFor({ timeout: 2000 });
 
   await page.getByRole("button", { name: /Spreadsheet/ }).click();
+  await page.locator("#sheet-table [data-r="0"][data-c="0"]").fill("=SUM(A1:A501)");
+  await page.locator("#sheet-table [data-r="0"][data-c="0"]").dispatchEvent("change");
+  await page.getByText(/Formula error: A formula range is limited to 500 cells/).waitFor({ timeout: 2000 });
+  await page.locator("#sheet-table [data-r="0"][data-c="0"]").fill("");
+  await page.locator("#sheet-table [data-r="0"][data-c="0"]").dispatchEvent("change");
+
   assert.equal(await page.locator("#sheet-table tbody tr").count(), 12);
   assert.equal(await page.locator("#x-col").inputValue(), "0");
   assert.equal(await page.locator("#y-col").inputValue(), "1", "spreadsheet Y column should default to B");
@@ -260,6 +266,11 @@ try {
   await page.locator("#probability-status").getByText("Calculation complete.", { exact: true }).waitFor({ timeout: 2000 });
   await page.locator("#probability-result > .stat > strong").waitFor({ timeout: 2000 });
   assert.equal(await page.locator("#probability-result > .stat > strong").innerText(), "0.3333333333333333", "probability result should render in the primary result field");
+
+  await page.locator("#studio-calc-expression").fill("sqrt(81)");
+  await page.waitForFunction(() => Boolean(localStorage.getItem("ganak-math-studio-workspace-v1")), null, { timeout: 3000 });
+  const autosavedWorkspace = await page.evaluate(() => JSON.parse(localStorage.getItem("ganak-math-studio-workspace-v1")));
+  assert.equal(autosavedWorkspace.calculator.expression, "sqrt(81)", "workspace edits should be saved locally without manual download");
   const workspaceDownloadPromise = page.waitForEvent("download");
   await page.locator("#save-workspace").click();
   const workspaceDownload = await workspaceDownloadPromise;
