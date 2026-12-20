@@ -346,7 +346,7 @@ def evaluate_tokens(tokens):
         raise ValueError("The result is outside the supported range.") from exc
     except ValueError:
         raise
-    except (ValueError, TypeError) as exc:
+    except TypeError as exc:
         raise ValueError("Invalid mathematical expression.") from exc
 
     if position != len(normalized):
