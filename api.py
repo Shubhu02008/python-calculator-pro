@@ -468,6 +468,9 @@ app = FastAPI(
     description="Versioned HTTP interface for the Ganak Calculator engine.",
     version="1.0.0",
     debug=False,
+    docs_url=None if os.getenv("ENVIRONMENT", "development").lower() == "production" else "/docs",
+    redoc_url=None if os.getenv("ENVIRONMENT", "development").lower() == "production" else "/redoc",
+    openapi_url=None if os.getenv("ENVIRONMENT", "development").lower() == "production" else "/openapi.json",
 )
 
 _cors_setting = os.getenv("CALCULATOR_CORS_ORIGINS", _DEFAULT_CORS_ORIGINS)
