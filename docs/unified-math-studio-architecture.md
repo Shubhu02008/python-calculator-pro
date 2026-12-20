@@ -74,7 +74,7 @@ The Studio graph supports pointer-drag panning, wheel/trackpad zoom, trace, and 
 ## Current implementation notes
 
 - Browser-local graph sampling supports Cartesian, parametric, polar, implicit, inequality, and 3D surface plots. Surface sampling uses a bounded 8–60 grid and no longer depends on the suspended backend API.
-- The API enforces a 64 KB Content-Length request-body cap, a 120-request/minute general client limit, and a separate 20-request/minute limit for symbolic, matrix, equation-solving, and surface routes. These in-memory limits are per running API process.
+- The API enforces a 64 KB Content-Length request-body cap, 15-second general and 30-second expensive-route response deadlines, a 120-request/minute general client limit, and a separate 20-request/minute limit for symbolic, matrix, equation-solving, and surface routes. These in-memory limits are per running API process.
 - Free symbols in graph expressions are detected and surfaced as parameter sliders.
 - Studio CAS supports calculus, equation solving, simplify, factor, and expand operations; optional MathLive visual input supplements the plain-text field.
 - Symbolic and graph expression parsers enforce input-size and complexity bounds.
