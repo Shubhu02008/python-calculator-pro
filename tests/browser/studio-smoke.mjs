@@ -250,6 +250,16 @@ try {
   await page.locator('#geometry-canvas [data-point-index="2"]').click();
   await page.locator("#geometry-canvas").click({ position: { x: 300, y: 80 } });
   await page.getByText(/Intersection F created/).waitFor({ timeout: 2000 });
+  const intersectionBeforeMove = await page.locator('#geometry-canvas [data-point-index="5"]').getAttribute("cx");
+  const movingPoint = await page.locator('#geometry-canvas [data-point-index="4"]').boundingBox();
+  await page.locator("#geometry-tool").selectOption("move");
+  await page.mouse.move(movingPoint.x + movingPoint.width / 2, movingPoint.y + movingPoint.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(movingPoint.x + movingPoint.width / 2 + 45, movingPoint.y + movingPoint.height / 2 + 25, { steps: 4 });
+  await page.mouse.up();
+  const intersectionAfterMove = await page.locator('#geometry-canvas [data-point-index="5"]').getAttribute("cx");
+  assert.notEqual(intersectionAfterMove, intersectionBeforeMove, "derived line intersections should update when a defining point moves");
+
   await page.locator("#geometry-tool").selectOption("perpendicular_bisector");
   await page.locator('#geometry-canvas [data-point-index="0"]').click();
   await page.locator('#geometry-canvas [data-point-index="1"]').click();
