@@ -2,7 +2,7 @@
 
 import math
 
-from parser import tokenize, evaluate_tokens
+from parser import tokenize, evaluate_tokens, _multiply_checked
 
 
 def add(a, b):
@@ -14,7 +14,7 @@ def subtract(a, b):
 
 
 def multiply(a, b):
-    return a * b
+    return _multiply_checked(a, b)
 
 
 def divide(a, b):
