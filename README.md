@@ -15,11 +15,11 @@ A browser-based mathematics workspace backed by a Python calculation engine. Use
 - Logs and exponentials: `log` (base 10), `ln`, `log10`, `exp`, and `log(value, base)`
 - Other functions: `abs`, `floor`, `ceil`, `factorial`, `degrees`, and `radians`
 - Constants `pi` / `π`, `e`, and `tau`
-- Percentages with postfix `%`, factorials with `!`, and implicit multiplication such as `2pi` and `3(4+5)`
+- Percentages with postfix `%`, factorials with `!`, and implicit multiplication such as `2pi` and `3(4+5)`. Percent is a postfix operator: `5%` is `0.05`, `5%3` is `0.15`, and `50+10%` is `50.1`; for a 10% increase on 50, write `50*(1+10/100)`
 - Linear, quadratic, and cubic equation solving in `x`
 - Binomial theorem expansion
 - Unit conversion for length, mass, volume, temperature, area, speed, time, pressure, energy, power, force, digital storage, frequency, electrical measurements, and cooking/US/Imperial volume units, and Indian land-area units
-- Backend graphing support to evaluate functions and generate bounded coordinate samples
+- Interactive browser-side graphing in Advanced Maths Studio: multiple functions, pan/zoom, parametric and polar curves, implicit relations, and live parameter controls. The Studio compiles expressions once and samples curves locally; the versioned Python graph endpoints remain available for API clients
 - Symbolic calculus: first and higher derivatives, indefinite/definite integrals, and two-sided or one-sided limits
 - Descriptive statistics: mean, median, mode, range, minimum/maximum, sample/population variance and standard deviation, and quartiles
 - Probability and counting: simple, complement, conditional and union probabilities, permutations, combinations, and binomial probabilities
