@@ -8,6 +8,7 @@ The API delegates calculations to engine.py. It never evaluates Python code
 from requests and does not expose the implementation modules as file endpoints.
 """
 
+import asyncio
 import math
 import os
 import threading
@@ -564,7 +565,13 @@ async def protect_api_requests(request: Request, call_next):
             headers={"Retry-After": str(retry_after)},
             content={"error": {"code": "rate_limit_exceeded", "message": "Too many requests. Please wait before trying again."}},
         )
-    return await call_next(request)
+    try:
+        return await asyncio.wait_for(call_next(request), timeout=30.0 if expensive else 15.0)
+    except asyncio.TimeoutError:
+        return JSONResponse(
+            status_code=504,
+            content={"error": {"code": "request_timeout", "message": "The calculation took too long. Simplify the input and try again."}},
+        )
 
 
 @app.exception_handler(CalculatorError)
