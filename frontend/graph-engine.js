@@ -179,5 +179,38 @@
     return segments;
   }
 
-  window.GanakGraphEngine = Object.freeze({ sampleFunction, sampleRelation, detectParameters });
+
+  function sampleInequality(relation, view, gridSize = 60) {
+    if (!Number.isInteger(gridSize) || gridSize < 20 || gridSize > 100) {
+      throw new Error("Choose an inequality grid between 20 and 100.");
+    }
+    const normalized = String(relation).replace(/[−–]/g, "-").replace(/[×·]/g, "*").replace(/÷/g, "/");
+    const match = /^(.*?)(<=|>=|<|>)(.*)$/.exec(normalized);
+    if (!match || !match[1].trim() || !match[3].trim()) {
+      throw new Error("Enter an inequality such as y <= x^2 or x^2 + y^2 < 9.");
+    }
+    const left = match[1].trim(), operator = match[2], right = match[3].trim();
+    const residual = "(" + left + ")-(" + right + ")";
+    const compiled = compileSafe(residual, new Set(["x", "y"]));
+    const dx = (view.xmax - view.xmin) / gridSize;
+    const dy = (view.ymax - view.ymin) / gridSize;
+    const scope = createScope(), cells = [];
+    for (let row = 0; row < gridSize; row += 1) {
+      const y1 = view.ymin + row * dy, y2 = y1 + dy;
+      for (let column = 0; column < gridSize; column += 1) {
+        const x1 = view.xmin + column * dx, x2 = x1 + dx;
+        scope.x = (x1 + x2) / 2;
+        scope.y = (y1 + y2) / 2;
+        const value = finiteValue(compiled, scope);
+        if (value === null) continue;
+        const inside = operator === "<" ? value < 0 :
+          operator === "<=" ? value <= 0 :
+          operator === ">" ? value > 0 : value >= 0;
+        if (inside) cells.push({ x1, x2, y1, y2 });
+      }
+    }
+    return { cells, boundary: sampleRelation(left + "=" + right, view, gridSize) };
+  }
+
+  window.GanakGraphEngine = Object.freeze({ sampleFunction, sampleRelation, sampleInequality, detectParameters });
 })();
