@@ -249,7 +249,7 @@ try {
   await page.locator('#geometry-canvas [data-point-index="1"]').click();
   await page.locator('#geometry-canvas [data-point-index="2"]').click();
   await page.locator("#geometry-canvas").click({ position: { x: 300, y: 80 } });
-  await page.getByText(/Intersection E created/).waitFor({ timeout: 2000 });
+  await page.getByText(/Intersection F created/).waitFor({ timeout: 2000 });
   await page.locator("#geometry-tool").selectOption("perpendicular_bisector");
   await page.locator('#geometry-canvas [data-point-index="0"]').click();
   await page.locator('#geometry-canvas [data-point-index="1"]').click();
