@@ -70,17 +70,14 @@ try {
 
   await page.goto("http://127.0.0.1:8000/studio.html");
   try { await page.locator("#graph-status").getByText(/Plotted 2 function\(s\)/).waitFor({ timeout: 5000 }); } catch (error) { throw new Error(`Initial plot failed. Status: ${await page.locator("#graph-status").innerText()}; page errors: ${pageErrors.join(" | ")}; ${error.message}`); }
-  assert.ok(graphRequests >= 2, "default functions should call the graph API");
+  assert.equal(graphRequests, 0, "function graph samples should be evaluated locally without API requests");
+  assert.ok(await page.evaluate(() => Boolean(window.GanakGraphEngine)), "the browser graph engine should be available");
   assert.equal(await page.locator("#graph path").count(), 2, "both default function curves should render");
-  assert.ok(graphExpressions.some(expression => expression.includes("(1)") && expression.includes("x^2") && expression.includes("(0)")), "parameterized expressions should be substituted before API requests");
-  const updatedSliderRequest = page.waitForResponse(response => {
-    const request = response.request();
-    if (!response.url().includes("/api/v1/graph/sample")) return false;
-    try { const expression = request.postDataJSON().expression; return expression.includes("(2)") && expression.includes("x^2"); } catch { return false; }
-  }, { timeout: 5000 });
+  const initialParameterizedPath = await page.locator("#graph path").first().getAttribute("d");
   await page.locator('#parameters [data-param-slider]').first().evaluate(el => { el.value = "2"; el.dispatchEvent(new Event("input", { bubbles: true })); });
-  await updatedSliderRequest;
-  assert.ok(graphExpressions.some(expression => expression.includes("(2)") && expression.includes("x^2")), "updated slider values should reach the graph API");
+  await page.locator("#graph-status").getByText(/Plotted 2 function\(s\)/).waitFor({ timeout: 5000 });
+  const updatedParameterizedPath = await page.locator("#graph path").first().getAttribute("d");
+  assert.notEqual(updatedParameterizedPath, initialParameterizedPath, "changing a parameter slider should update the locally evaluated curve");
 
   await page.getByRole("button", { name: "+ Add function" }).click();
   await page.locator(".function-row").nth(2).locator("input").fill("cos(x)");
@@ -146,11 +143,11 @@ try {
   await page.locator(".function-row input").first().fill("y^2=18*x");
   await page.locator("#plot").click();
   await page.getByText(/Plotted 1 function/).waitFor({ timeout: 3000 });
-  assert.ok(relationRequests.some(request => request.relation === "y^2=18*x"), "Cartesian mode should route equations containing y and equals to the implicit relation API");
+  assert.equal(relationRequests.length, 0, "Studio implicit graphing should not call the graph relation API");
   await page.locator(".function-row input").first().fill("x^2=4");
   await page.locator("#plot").click();
   await page.getByText(/Plotted 1 function/).waitFor({ timeout: 3000 });
-  assert.ok(graphExpressions.some(expression => expression.includes("x^2") && expression.includes("4")), "single-variable equations should be converted to a residual expression before sampling");
+  assert.equal(graphRequests, 0, "single-variable equation graphs should also remain browser-local");
   await page.locator("#graph-mode").selectOption("implicit");
   await page.locator(".function-row input").first().fill("x^2+y^2=25");
   await page.locator("#plot").click();
