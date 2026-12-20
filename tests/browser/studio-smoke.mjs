@@ -167,6 +167,11 @@ try {
   assert.equal(await page.locator('#sheet-table [data-head="0"]').inputValue(), "x");
   assert.equal(await page.locator('#sheet-table [data-r="0"][data-c="0"]').inputValue(), "1");
   assert.equal(await page.locator('#sheet-table [data-r="1"][data-c="1"]').inputValue(), "4");
+  await page.locator("#send-sheet-to-graph").click();
+  await page.locator("#graph-status").getByText(/linked spreadsheet series/).waitFor({ timeout: 3000 });
+  assert.ok(await page.locator("#graph-legend").getByText("Sheet: x vs y").isVisible(), "spreadsheet data should appear in the graph legend");
+  assert.ok(await page.locator("#graph path").count() >= 3, "linked spreadsheet data should be rendered with graph functions");
+
   await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await page.locator("#sheet-table").isVisible(), "spreadsheet should remain visible on a mobile viewport");
   await page.locator(".tab[data-view='graph']").click();
@@ -283,6 +288,7 @@ try {
   await page.locator("#load-workspace").setInputFiles(workspacePath);
   await page.locator("#workspace-status").getByText("Workspace loaded successfully.", { exact: true }).waitFor({ timeout: 3000 });
   assert.equal(await page.locator("#graph-mode").inputValue(), "inequality", "saved inequality mode should survive workspace export and import");
+  assert.ok(await page.locator("#graph-legend").getByText("Sheet: x vs y").isVisible(), "linked spreadsheet data should survive workspace export and import");
   await page.addInitScript(() => { window.CALCULATOR_API_BASE_URL = "http://127.0.0.1:8000"; });
   await page.route("**/healthz", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "ok" }) }));
   await page.route("**/api/v1/capabilities", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ unit_dimensions: [] }) }));
