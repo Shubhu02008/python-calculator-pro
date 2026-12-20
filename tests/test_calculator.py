@@ -78,3 +78,12 @@ def test_empty_number_list_is_rejected():
 def test_empty_number_tuple_is_rejected():
     with pytest.raises(ValueError, match="at least one number"):
         calculate("subtract", ())
+
+
+def test_named_integer_multiplication_rejects_oversized_results():
+    with pytest.raises(ValueError, match="4,000-digit limit"):
+        calculate("multiply", [9**2100, 9**2100])
+
+
+def test_named_integer_multiplication_allows_supported_results():
+    assert calculate("multiply", [9**100, 9**100]) == 9**200
