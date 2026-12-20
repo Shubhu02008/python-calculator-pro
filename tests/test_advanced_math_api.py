@@ -189,3 +189,13 @@ def test_symbolic_algebra_endpoint_rejects_unknown_operations():
         json={"operation": "solve", "expression": "x^2"},
     )
     assert response.status_code == 422
+
+
+def test_api_rejects_request_bodies_over_64_kb():
+    response = client.post(
+        "/api/v1/calculate",
+        content=" " * (64 * 1024 + 1),
+        headers={"Content-Type": "application/json"},
+    )
+    assert response.status_code == 413
+    assert response.json()["error"]["code"] == "request_too_large"
