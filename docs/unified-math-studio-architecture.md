@@ -10,7 +10,7 @@ Advanced Math Studio is the foundation for replacing the current Graphing Calcul
 - `graphing.py` safely samples explicit functions and implicit relations.
 - `api.py` exposes graph sampling and has existing symbolic calculus, equation solving, matrix, statistics, and probability capabilities.
 - `frontend/studio.html` contains the integrated Advanced Maths Studio: Cartesian/parametric/polar/implicit graphing, a formula-enabled spreadsheet with CSV import and regression, symbolic calculus and equation solving, dynamic geometry, 3D surface plotting, statistics and probability, plus workspace save/load.
-- The Studio spreadsheet does not yet evaluate formulas or cell references, and its graph is not linked to a shared math document.
+- The Studio spreadsheet supports a bounded formula subset with cell references, ranges, and cycle detection; it is not a full spreadsheet application. Graph expressions and spreadsheet cells are not yet linked through one shared math document.
 
 ## Architecture principles
 
@@ -38,7 +38,7 @@ Advanced Math Studio is the foundation for replacing the current Graphing Calcul
 - Trace/cursor readout and function value at a chosen x.
 - Numerical root, intersection, and extrema candidates with clear approximation labels.
 - Sliders and parameter dependencies.
-- Parametric and polar functions; improve implicit relation rendering.
+- Parametric and polar functions, implicit relations, and sampled inequality shading are implemented in the browser graph engine.
 - Shared graph state between the existing calculator route and Studio.
 
 ### M3 — Sliders and linked expressions
@@ -75,6 +75,13 @@ The current branch adds pointer-drag panning and wheel/trackpad zoom to the Stud
 - Browser graph sampling is performed locally with a restricted Math.js AST compiler. The legacy Python graph endpoints remain available for API clients.
 - Studio CAS includes simplify, factor, and expand operations in addition to calculus and equation solving.
 - Automatic free-symbol detection creates parameter sliders for graph expressions; manually added sliders remain supported.
+
+## Current implementation notes
+
+- Browser-local graph sampling supports Cartesian, parametric, polar, implicit, and inequality plots.
+- Free symbols in graph expressions are detected and surfaced as parameter sliders.
+- Studio CAS supports calculus, equation solving, simplify, factor, and expand operations; an optional MathLive input supplements the plain-text field.
+- Symbolic expression parsing now enforces AST node and depth limits in addition to the existing character limit.
 
 ## Acceptance checks before merging
 
