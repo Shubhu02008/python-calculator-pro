@@ -164,3 +164,28 @@ def test_statistics_endpoint_rejects_overflowing_variance():
     )
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "calculation_error"
+
+
+@pytest.mark.parametrize(
+    ("operation", "expression", "expected"),
+    [
+        ("simplify", "x+x+2*x", "4*x"),
+        ("factor", "x^2-5*x+6", "(x - 3)*(x - 2)"),
+        ("expand", "(x+2)*(x-3)", "x**2 - x - 6"),
+    ],
+)
+def test_symbolic_algebra_endpoint(operation, expression, expected):
+    response = client.post(
+        "/api/v1/algebra",
+        json={"operation": operation, "expression": expression},
+    )
+    assert response.status_code == 200
+    assert response.json()["result"] == expected
+
+
+def test_symbolic_algebra_endpoint_rejects_unknown_operations():
+    response = client.post(
+        "/api/v1/algebra",
+        json={"operation": "solve", "expression": "x^2"},
+    )
+    assert response.status_code == 422
