@@ -15,7 +15,7 @@
   const FUNCTIONS = new Set([
     "abs", "acos", "acosh", "asin", "asinh", "atan", "atanh", "atan2",
     "cbrt", "ceil", "cos", "cosh", "cot", "csc", "exp", "floor", "log", "log10",
-    "log2", "max", "min", "mod", "pow", "round", "sec", "sign", "sin",
+    "log2", "ln", "degrees", "radians", "cosec", "factorial", "max", "min", "mod", "pow", "round", "sec", "sign", "sin",
     "sinh", "sqrt", "tan", "tanh"
   ]);
   const CONSTANTS = new Set(["pi", "e", "tau", "phi"]);
@@ -58,6 +58,22 @@
     return tree.compile();
   }
 
+  function createScope() {
+    return {
+      log: (value, base = 10) => Math.log(value) / Math.log(base),
+      ln: (value) => Math.log(value),
+      radians: (value) => value * Math.PI / 180,
+      degrees: (value) => value * 180 / Math.PI,
+      cosec: (value) => 1 / Math.sin(value),
+      factorial: (value) => {
+        if (!Number.isInteger(value) || value < 0 || value > 170) throw new Error("Factorial is outside the supported range.");
+        let result = 1;
+        for (let i = 2; i <= value; i += 1) result *= i;
+        return result;
+      }
+    };
+  }
+
   function finiteValue(compiled, scope) {
     try {
       const value = compiled.evaluate(scope);
@@ -77,7 +93,7 @@
     }
     const compiled = compileSafe(expression, new Set(["x"]));
     const samples = [];
-    const scope = {};
+    const scope = createScope();
     for (let index = 0; index < points; index += 1) {
       const x = xMin + (xMax - xMin) * index / (points - 1);
       scope.x = x;
@@ -104,7 +120,7 @@
     const count = gridSize + 1;
     const xs = Array.from({ length: count }, (_, i) => view.xmin + (view.xmax - view.xmin) * i / gridSize);
     const ys = Array.from({ length: count }, (_, i) => view.ymin + (view.ymax - view.ymin) * i / gridSize);
-    const scope = {};
+    const scope = createScope();
     const values = Array.from({ length: count }, (_, j) =>
       Array.from({ length: count }, (_, i) => {
         scope.x = xs[i]; scope.y = ys[j];
