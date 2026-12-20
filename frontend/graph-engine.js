@@ -14,7 +14,7 @@
 
   const FUNCTIONS = new Set([
     "abs", "acos", "acosh", "asin", "asinh", "atan", "atanh", "atan2",
-    "ceil", "cos", "cosh", "cot", "csc", "exp", "floor", "log", "log10",
+    "cbrt", "ceil", "cos", "cosh", "cot", "csc", "exp", "floor", "log", "log10",
     "log2", "max", "min", "mod", "pow", "round", "sec", "sign", "sin",
     "sinh", "sqrt", "tan", "tanh"
   ]);
@@ -77,7 +77,7 @@
     }
     const compiled = compileSafe(expression, new Set(["x"]));
     const samples = [];
-    const scope = Object.create(null);
+    const scope = {};
     for (let index = 0; index < points; index += 1) {
       const x = xMin + (xMax - xMin) * index / (points - 1);
       scope.x = x;
@@ -104,7 +104,7 @@
     const count = gridSize + 1;
     const xs = Array.from({ length: count }, (_, i) => view.xmin + (view.xmax - view.xmin) * i / gridSize);
     const ys = Array.from({ length: count }, (_, i) => view.ymin + (view.ymax - view.ymin) * i / gridSize);
-    const scope = Object.create(null);
+    const scope = {};
     const values = Array.from({ length: count }, (_, j) =>
       Array.from({ length: count }, (_, i) => {
         scope.x = xs[i]; scope.y = ys[j];
