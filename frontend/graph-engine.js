@@ -74,6 +74,24 @@
     };
   }
 
+  function detectParameters(expressions) {
+    const found = new Set();
+    for (const expression of expressions || []) {
+      if (typeof expression !== "string" || !expression.trim()) continue;
+      let tree;
+      try { tree = math.parse(expression); } catch (_) { continue; }
+      tree.traverse((node) => {
+        if (!node.isSymbolNode) return;
+        const name = node.name;
+        const normalized = name.toLowerCase();
+        if (normalized === "x" || normalized === "y" ||
+            FUNCTIONS.has(normalized) || CONSTANTS.has(normalized)) return;
+        if (/^[a-zA-Z][a-zA-Z0-9_]*$/.test(name)) found.add(name);
+      });
+    }
+    return Array.from(found).sort();
+  }
+
   function finiteValue(compiled, scope) {
     try {
       const value = compiled.evaluate(scope);
@@ -161,5 +179,5 @@
     return segments;
   }
 
-  window.GanakGraphEngine = Object.freeze({ sampleFunction, sampleRelation });
+  window.GanakGraphEngine = Object.freeze({ sampleFunction, sampleRelation, detectParameters });
 })();
