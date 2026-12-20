@@ -66,22 +66,18 @@ Advanced Math Studio is the foundation for replacing the current Graphing Calcul
 - 3D surfaces and parametric objects, spatial geometry, and advanced probability tools.
 - Performance budgets, low-performance mode, and device/browser compatibility checks.
 
-## First implementation slice
+## Graph interaction and sampling
 
-The current branch adds pointer-drag panning and wheel/trackpad zoom to the Studio graph. It updates the visible ranges and resamples through the existing graph API after interaction. This is an initial interaction milestone only, not completion of M1 or the full replacement.
-
-## Current implementation notes
-
-- Browser graph sampling is performed locally with a restricted Math.js AST compiler. The legacy Python graph endpoints remain available for API clients.
-- Studio CAS includes simplify, factor, and expand operations in addition to calculus and equation solving.
-- Automatic free-symbol detection creates parameter sliders for graph expressions; manually added sliders remain supported.
+The Studio graph supports pointer-drag panning, wheel/trackpad zoom, trace, and numerical feature estimates. Function and relation samples are evaluated locally in the browser with a restricted Math.js AST compiler; the Python graph endpoints remain available to other API clients.
 
 ## Current implementation notes
 
 - Browser-local graph sampling supports Cartesian, parametric, polar, implicit, and inequality plots.
 - Free symbols in graph expressions are detected and surfaced as parameter sliders.
-- Studio CAS supports calculus, equation solving, simplify, factor, and expand operations; an optional MathLive input supplements the plain-text field.
-- Symbolic expression parsing now enforces AST node and depth limits in addition to the existing character limit.
+- Studio CAS supports calculus, equation solving, simplify, factor, and expand operations; optional MathLive visual input supplements the plain-text field.
+- Symbolic and graph expression parsers enforce input-size and complexity bounds.
+- The spreadsheet has a limited formula language with cell references, ranges, and circular-reference detection.
+- Geometry, surface plotting, statistics, probability, CSV import/export, and workspace save/load are included; the application is not yet a complete GeoGebra replacement.
 
 ## Acceptance checks before merging
 
