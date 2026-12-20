@@ -8,6 +8,8 @@ services:
     startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /healthz
     envVars:
+      - key: ENVIRONMENT
+        value: production
       - key: CALCULATOR_CORS_ORIGINS
         fromService:
           type: web
