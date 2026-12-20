@@ -200,3 +200,12 @@ def test_reciprocal_trigonometric_functions(expression, expected):
 def test_reciprocal_trigonometric_functions_reject_undefined_angles(expression):
     with pytest.raises(ValueError, match="Invalid mathematical domain"):
         evaluate(expression)
+
+
+def test_integer_multiplication_is_bounded_before_large_result_allocation():
+    with pytest.raises(ValueError, match="4,000-digit limit"):
+        evaluate("9^2100 * 9^2100")
+
+
+def test_integer_multiplication_allows_results_within_digit_limit():
+    assert evaluate("9^100 * 9^100") == 9**200
