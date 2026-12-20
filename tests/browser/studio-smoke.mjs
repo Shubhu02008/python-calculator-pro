@@ -127,11 +127,11 @@ try {
   await page.getByText(/minimum must be smaller/).waitFor({ timeout: 2000 });
 
   await page.getByRole("button", { name: /Spreadsheet/ }).click();
-  await page.locator("#sheet-table [data-r="0"][data-c="0"]").fill("=SUM(A1:A501)");
-  await page.locator("#sheet-table [data-r="0"][data-c="0"]").dispatchEvent("change");
+  await page.locator('#sheet-table [data-r="0"][data-c="0"]').fill("=SUM(A1:A501)");
+  await page.locator('#sheet-table [data-r="0"][data-c="0"]').dispatchEvent("change");
   await page.getByText(/Formula error: A formula range is limited to 500 cells/).waitFor({ timeout: 2000 });
-  await page.locator("#sheet-table [data-r="0"][data-c="0"]").fill("");
-  await page.locator("#sheet-table [data-r="0"][data-c="0"]").dispatchEvent("change");
+  await page.locator('#sheet-table [data-r="0"][data-c="0"]').fill("");
+  await page.locator('#sheet-table [data-r="0"][data-c="0"]').dispatchEvent("change");
 
   assert.equal(await page.locator("#sheet-table tbody tr").count(), 12);
   assert.equal(await page.locator("#x-col").inputValue(), "0");
@@ -271,6 +271,10 @@ try {
   await page.waitForFunction(() => Boolean(localStorage.getItem("ganak-math-studio-workspace-v1")), null, { timeout: 3000 });
   const autosavedWorkspace = await page.evaluate(() => JSON.parse(localStorage.getItem("ganak-math-studio-workspace-v1")));
   assert.equal(autosavedWorkspace.calculator.expression, "sqrt(81)", "workspace edits should be saved locally without manual download");
+  await page.locator("#graph-mode").selectOption("inequality");
+  await page.locator(".function-row").first().locator("input").fill("x^2+y^2<=9");
+  await page.locator("#plot").click();
+  await page.locator("#graph-status").getByText(/Plotted 1 inequality region/).waitFor({ timeout: 5000 });
   const workspaceDownloadPromise = page.waitForEvent("download");
   await page.locator("#save-workspace").click();
   const workspaceDownload = await workspaceDownloadPromise;
@@ -278,6 +282,7 @@ try {
   const workspacePath = await workspaceDownload.path();
   await page.locator("#load-workspace").setInputFiles(workspacePath);
   await page.locator("#workspace-status").getByText("Workspace loaded successfully.", { exact: true }).waitFor({ timeout: 3000 });
+  assert.equal(await page.locator("#graph-mode").inputValue(), "inequality", "saved inequality mode should survive workspace export and import");
   await page.addInitScript(() => { window.CALCULATOR_API_BASE_URL = "http://127.0.0.1:8000"; });
   await page.route("**/healthz", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "ok" }) }));
   await page.route("**/api/v1/capabilities", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ unit_dimensions: [] }) }));
