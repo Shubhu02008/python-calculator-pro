@@ -1,4 +1,5 @@
 import pytest
+import api as api_module
 
 from fastapi.testclient import TestClient
 
@@ -199,3 +200,24 @@ def test_api_rejects_request_bodies_over_64_kb():
     )
     assert response.status_code == 413
     assert response.json()["error"]["code"] == "request_too_large"
+
+
+def test_expensive_api_routes_have_a_separate_rate_limit(monkeypatch):
+    now = api_module.time.monotonic()
+    monkeypatch.setitem(
+        api_module._rate_limit_windows,
+        ("testclient", "general"),
+        (now, 0),
+    )
+    monkeypatch.setitem(
+        api_module._rate_limit_windows,
+        ("testclient", "expensive"),
+        (now, 20),
+    )
+    response = client.post(
+        "/api/v1/algebra",
+        json={"operation": "simplify", "expression": "x+x"},
+    )
+    assert response.status_code == 429
+    assert response.headers["Retry-After"]
+    assert response.json()["error"]["code"] == "rate_limit_exceeded"
