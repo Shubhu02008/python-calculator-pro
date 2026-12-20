@@ -43,13 +43,13 @@ Advanced Math Studio is the foundation for replacing the current Graphing Calcul
 
 ### M3 — Sliders and linked expressions
 
-**Initial parameter-slider slice implemented:** expressions can reference named parameters such as `a` and `b`; parameter sliders substitute their current numeric values before the existing graph API is called and automatically replot after changes. The current UI supports up to eight uniquely named parameters, with values ranging from -10 to 10 in 0.1 steps. Parameters are local to the Studio session and are not yet saved or shared with spreadsheet cells. The browser smoke test now checks that slider changes send updated expressions to the API.
+**Parameter sliders implemented:** expressions can reference named parameters such as `a` and `b`; sliders substitute their current numeric values and automatically replot after changes. The Studio detects free symbols in valid graph expressions and creates missing sliders automatically (up to eight total). Parameters range from -10 to 10 in 0.1 steps, remain local to the Studio session, and are included in saved workspaces.
 
 ### M3 — Symbolic mathematics integration
-- Reuse and test existing SymPy-backed API operations.
-- Add simplification/factorization and calculus operations where absent.
-- Connect symbolic results to graphable expressions.
-- Distinguish unsupported operations from valid results with no real values.
+- Existing SymPy-backed calculus and equation-solving operations remain available.
+- Simplification, factorization, and expansion are now available through the safe `/api/v1/algebra` endpoint and Studio CAS.
+- The parser rejects arbitrary Python code, attribute access, and unsupported AST operations.
+- Symbolic results can be copied into graph expressions; direct shared document objects remain future work.
 
 ### M4 — Spreadsheet engine
 - Cell/range model, formulas, cell references, dependency graph, recalculation.
@@ -69,6 +69,12 @@ Advanced Math Studio is the foundation for replacing the current Graphing Calcul
 ## First implementation slice
 
 The current branch adds pointer-drag panning and wheel/trackpad zoom to the Studio graph. It updates the visible ranges and resamples through the existing graph API after interaction. This is an initial interaction milestone only, not completion of M1 or the full replacement.
+
+## Current implementation notes
+
+- Browser graph sampling is performed locally with a restricted Math.js AST compiler. The legacy Python graph endpoints remain available for API clients.
+- Studio CAS includes simplify, factor, and expand operations in addition to calculus and equation solving.
+- Automatic free-symbol detection creates parameter sliders for graph expressions; manually added sliders remain supported.
 
 ## Acceptance checks before merging
 
