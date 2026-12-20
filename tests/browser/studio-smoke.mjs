@@ -72,6 +72,17 @@ try {
   try { await page.locator("#graph-status").getByText(/Plotted 2 function\(s\)/).waitFor({ timeout: 5000 }); } catch (error) { throw new Error(`Initial plot failed. Status: ${await page.locator("#graph-status").innerText()}; page errors: ${pageErrors.join(" | ")}; ${error.message}`); }
   assert.equal(graphRequests, 0, "function graph samples should be evaluated locally without API requests");
   assert.ok(await page.evaluate(() => Boolean(window.GanakGraphEngine)), "the browser graph engine should be available");
+  const localGraphChecks = await page.evaluate(() => {
+    const samples = window.GanakGraphEngine.sampleFunction("sin(x)", 0, Math.PI, 3);
+    const circle = window.GanakGraphEngine.sampleRelation("x^2+y^2=1", { xmin: -2, xmax: 2, ymin: -2, ymax: 2 }, 40);
+    let unsafeRejected = false;
+    try { window.GanakGraphEngine.sampleFunction("x.constructor", -1, 1, 3); } catch { unsafeRejected = true; }
+    return { samples, circleSegments: circle.length, unsafeRejected };
+  });
+  assert.ok(Math.abs(localGraphChecks.samples[1].y - 1) < 1e-10, "browser sampling should calculate mathematical values correctly");
+  assert.ok(localGraphChecks.circleSegments > 30, "browser contour sampling should plot an implicit circle");
+  assert.equal(localGraphChecks.unsafeRejected, true, "the expression compiler should reject property access");
+
   assert.equal(await page.locator("#graph path").count(), 2, "both default function curves should render");
   const initialParameterizedPath = await page.locator("#graph path").first().getAttribute("d");
   await page.locator('#parameters [data-param-slider]').first().evaluate(el => { el.value = "2"; el.dispatchEvent(new Event("input", { bubbles: true })); });
