@@ -10,11 +10,9 @@ The terminal calculator remains a separate interface and continues to call the s
 
 ## Important: repository visibility
 
-The GitHub repository `Shubhu02008/python-calculator-pro` is currently **private**. GitHub restricts source access to users with permission to the repository. Running the backend on a server also keeps the Python modules out of the browser-delivered frontend, but it does not hide the source from authorized repository collaborators.
+The GitHub repository `Shubhu02008/python-calculator-pro` is public (verified against GitHub repository metadata on 21 December 2026). Assume all committed source code is publicly readable. Running the backend on a server keeps Python modules out of browser-delivered frontend assets, but it does not make a public GitHub repository private.
 
-If you later make the project repository public, assume its committed source code is publicly readable. If you need a public demo and a private backend source, keep the deployable backend in a separate private repository.
-
-No repository visibility setting is changed by this project work. Recheck repository access and deployment permissions before launch.
+If you need a public demo with private backend source, move the deployable backend into a separate private repository before placing confidential logic or credentials there. No repository visibility setting is changed by this project work.
 
 ## Install and start
 
@@ -62,7 +60,7 @@ The API validates request fields and bounds expression lengths, operation list s
 
 ## API documentation
 
-The service publishes interactive documentation at `/docs` and an OpenAPI schema at `/openapi.json`. These describe the HTTP contract but do not contain Python source code or secrets. If a deployment has a policy against public interactive docs, configure that policy in the deployment/application configuration before launch.
+Interactive documentation (`/docs`, `/redoc`) and the OpenAPI schema (`/openapi.json`) are enabled in development. Set `ENVIRONMENT=production` in the deployment environment to disable these public endpoints. They describe the HTTP contract but do not contain Python source code or secrets.
 
 ## Pre-launch checklist
 
