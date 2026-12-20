@@ -54,7 +54,8 @@ Advanced Math Studio is the foundation for replacing the current Graphing Calcul
 ### M4 — Spreadsheet engine
 - Cell/range model, formulas, cell references, dependency graph, recalculation, and formula complexity limits (1,000 characters, 300 tokens, 64 dependency levels, 500 cells per range).
 - Import/export CSV, numeric summaries, regression, and charts.
-- Spreadsheet charts and generated functions share the same document state. Local browser autosave preserves the full workspace between visits on the same device.
+- Selected spreadsheet columns can be added as data series to the graph; these linked series are stored with the same workspace document and survive export/import. This is a lightweight bridge, not a fully dependency-aware live spreadsheet/graph object model.
+- Local browser autosave preserves the full workspace between visits on the same device.
 - Guard against cyclic references and excessive recalculation.
 
 ### M5 — Dynamic geometry
@@ -73,6 +74,7 @@ The Studio graph supports pointer-drag panning, wheel/trackpad zoom, trace, and 
 ## Current implementation notes
 
 - Browser-local graph sampling supports Cartesian, parametric, polar, implicit, and inequality plots.
+- The API enforces a 64 KB Content-Length request-body cap, a 120-request/minute general client limit, and a separate 20-request/minute limit for symbolic, matrix, equation-solving, and surface routes. These in-memory limits are per running API process.
 - Free symbols in graph expressions are detected and surfaced as parameter sliders.
 - Studio CAS supports calculus, equation solving, simplify, factor, and expand operations; optional MathLive visual input supplements the plain-text field.
 - Symbolic and graph expression parsers enforce input-size and complexity bounds.
