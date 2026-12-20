@@ -137,3 +137,28 @@ def test_calculus_supports_reciprocal_trigonometric_functions():
     assert sp.simplify(sp.sympify(results["sec"], locals=local_functions) - sp.diff(sp.sec(x), x)) == 0
     assert sp.simplify(sp.sympify(results["cosec"], locals=local_functions) - sp.diff(sp.csc(x), x)) == 0
     assert sp.simplify(sp.sympify(results["cot"], locals=local_functions) - sp.diff(sp.cot(x), x)) == 0
+
+
+@pytest.mark.parametrize(
+    ("operation", "expression", "expected"),
+    [
+        ("simplify", "x + x + 2*x", "4*x"),
+        ("factor", "x^2 - 5*x + 6", "(x - 3)*(x - 2)"),
+        ("expand", "(x + 2)*(x - 3)", "x**2 - x - 6"),
+    ],
+)
+def test_symbolic_algebra_operations(operation, expression, expected):
+    from advanced_math import calculate_algebra
+    assert calculate_algebra(operation, expression)["result"] == expected
+
+
+def test_symbolic_algebra_rejects_python_code():
+    from advanced_math import calculate_algebra
+    with pytest.raises(ValueError, match="unsupported"):
+        calculate_algebra("simplify", "__import__('os').system('whoami')")
+
+
+def test_symbolic_algebra_rejects_unknown_operations():
+    from advanced_math import calculate_algebra
+    with pytest.raises(ValueError, match="Unsupported"):
+        calculate_algebra("solve", "x^2")
