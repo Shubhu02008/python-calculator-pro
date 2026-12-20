@@ -21,6 +21,8 @@ _FUNCTIONS = {
     "exp": sp.exp, "abs": sp.Abs, "factorial": sp.factorial,
 }
 _MAX_EXPRESSION_LENGTH = 1000
+_MAX_EXPRESSION_AST_NODES = 300
+_MAX_EXPRESSION_AST_DEPTH = 120
 
 
 def _parse_expression(source):
@@ -30,8 +32,17 @@ def _parse_expression(source):
         raise ValueError(f"Expression must be at most {_MAX_EXPRESSION_LENGTH} characters.")
     try:
         tree = ast.parse(source.replace("^", "**"), mode="eval")
-    except (SyntaxError, ValueError) as exc:
+    except (SyntaxError, ValueError, RecursionError) as exc:
         raise ValueError("Invalid mathematical expression.") from exc
+
+    pending = [(tree, 1)]
+    node_count = 0
+    while pending:
+        node, depth = pending.pop()
+        node_count += 1
+        if node_count > _MAX_EXPRESSION_AST_NODES or depth > _MAX_EXPRESSION_AST_DEPTH:
+            raise ValueError("Expression is too complex for the symbolic engine.")
+        pending.extend((child, depth + 1) for child in ast.iter_child_nodes(node))
 
     def visit(node):
         if isinstance(node, ast.Expression):
