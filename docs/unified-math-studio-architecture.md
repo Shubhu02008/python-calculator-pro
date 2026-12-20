@@ -52,9 +52,9 @@ Advanced Math Studio is the foundation for replacing the current Graphing Calcul
 - Symbolic results can be copied into graph expressions; direct shared document objects remain future work.
 
 ### M4 — Spreadsheet engine
-- Cell/range model, formulas, cell references, dependency graph, recalculation.
+- Cell/range model, formulas, cell references, dependency graph, recalculation, and formula complexity limits (1,000 characters, 300 tokens, 64 dependency levels, 500 cells per range).
 - Import/export CSV, numeric summaries, regression, and charts.
-- Spreadsheet charts and generated functions share the same document state.
+- Spreadsheet charts and generated functions share the same document state. Local browser autosave preserves the full workspace between visits on the same device.
 - Guard against cyclic references and excessive recalculation.
 
 ### M5 — Dynamic geometry
