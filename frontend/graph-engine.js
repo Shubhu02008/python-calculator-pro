@@ -28,13 +28,17 @@
     if (typeof expression !== "string" || !expression.trim()) {
       throw new Error("Enter a mathematical expression.");
     }
+    if (expression.length > 1000) throw new Error("Graph expressions are limited to 1,000 characters.");
     let tree;
     try {
       tree = math.parse(expression.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-"));
     } catch (error) {
       throw new Error(error.message || "Invalid mathematical expression.");
     }
+    let nodeCount = 0;
     tree.traverse((node) => {
+      nodeCount += 1;
+      if (nodeCount > 300) throw new Error("This graph expression is too complex to sample.");
       if (node.isAssignmentNode || node.isFunctionAssignmentNode ||
           node.isAccessorNode || node.isIndexNode || node.isArrayNode ||
           node.isObjectNode || node.isBlockNode || node.isRangeNode ||
@@ -77,7 +81,7 @@
   function detectParameters(expressions) {
     const found = new Set();
     for (const expression of expressions || []) {
-      if (typeof expression !== "string" || !expression.trim()) continue;
+      if (typeof expression !== "string" || !expression.trim() || expression.length > 1000) continue;
       let tree;
       try { tree = math.parse(expression); } catch (_) { continue; }
       tree.traverse((node) => {
