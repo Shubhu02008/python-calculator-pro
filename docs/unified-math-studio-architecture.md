@@ -73,13 +73,13 @@ The Studio graph supports pointer-drag panning, wheel/trackpad zoom, trace, and 
 
 ## Current implementation notes
 
-- Browser-local graph sampling supports Cartesian, parametric, polar, implicit, and inequality plots.
+- Browser-local graph sampling supports Cartesian, parametric, polar, implicit, inequality, and 3D surface plots. Surface sampling uses a bounded 8–60 grid and no longer depends on the suspended backend API.
 - The API enforces a 64 KB Content-Length request-body cap, a 120-request/minute general client limit, and a separate 20-request/minute limit for symbolic, matrix, equation-solving, and surface routes. These in-memory limits are per running API process.
 - Free symbols in graph expressions are detected and surfaced as parameter sliders.
 - Studio CAS supports calculus, equation solving, simplify, factor, and expand operations; optional MathLive visual input supplements the plain-text field.
 - Symbolic and graph expression parsers enforce input-size and complexity bounds.
 - The spreadsheet has a limited formula language with cell references, ranges, and circular-reference detection.
-- Geometry, surface plotting, statistics, probability, CSV import/export, and workspace save/load are included; the application is not yet a complete GeoGebra replacement.
+- Geometry, browser-local 3D surface plotting, statistics, probability, CSV import/export, spreadsheet-to-graph linking, and local workspace autosave are included; the application is not yet a complete GeoGebra replacement.
 
 ## Acceptance checks before merging
 
